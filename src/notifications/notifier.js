@@ -4,9 +4,10 @@ const GoalEvent = {
 };
 
 class EventMessage {
-  constructor(from, goal) {
+  constructor(from, goal, type = GoalEvent.Complete) {
     this.from = from;
     this.goal = goal;
+    this.type = type;
   }
 }
 
@@ -19,10 +20,10 @@ class GoalEventNotifier {
     const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
     this.socket = new WebSocket(`${protocol}://${window.location.hostname}:${port}/ws`);
     this.socket.onopen = (event) => {
-      this.receiveEvent(new EventMessage('Startup', GoalEvent.System, { msg: 'connected' }));
+      this.receiveEvent(new EventMessage('Startup', 'connected', GoalEvent.System));
     };
     this.socket.onclose = (event) => {
-      this.receiveEvent(new EventMessage('Startup', GoalEvent.System, { msg: 'disconnected' }));
+      this.receiveEvent(new EventMessage('Startup', 'disconnected', GoalEvent.System));
     };
     this.socket.onmessage = async (msg) => {
       try {
@@ -32,9 +33,11 @@ class GoalEventNotifier {
     };
   }
 
-  broadcastEvent(from, goal) {
-    const event = new EventMessage(from, goal);
+  broadcastEvent(from, goal, type = GoalEvent.Complete) {
+    if (this.socket.readyState !== WebSocket.OPEN) return false;
+    const event = new EventMessage(from, goal, type);
     this.socket.send(JSON.stringify(event));
+    return true;
   }
 
   addHandler(handler) {
@@ -42,16 +45,14 @@ class GoalEventNotifier {
   }
 
   removeHandler(handler) {
-    this.handlers.filter((h) => h !== handler);
+    this.handlers = this.handlers.filter((h) => h !== handler);
   }
 
   receiveEvent(event) {
     this.events.push(event);
 
-    this.events.forEach((e) => {
-      this.handlers.forEach((handler) => {
-        handler(e);
-      });
+    this.handlers.forEach((handler) => {
+      handler(event);
     });
   }
 }

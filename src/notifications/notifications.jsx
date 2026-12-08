@@ -5,17 +5,18 @@ export function Notifications() {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    const intervalId = setInterval(() => {
+    const handleEvent = (event) => {
+      if (event.type !== GoalEvent.Complete) return;
       setNotifications((currentNotifications) => [
+        { id: `${Date.now()}-${currentNotifications.length}`, username: event.from, goal: event.goal },
         ...currentNotifications,
-        { id: Date.now(), username: 'user', goal: 'goal' },
       ]);
-    }, 10000);
-    const timeoutId = setTimeout(() => clearInterval(intervalId), 60000);
+    };
+
+    GoalNotifier.addHandler(handleEvent);
 
     return () => {
-      clearInterval(intervalId);
-      clearTimeout(timeoutId);
+      GoalNotifier.removeHandler(handleEvent);
     };
   }, []);
 

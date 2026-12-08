@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GoalEvent, GoalNotifier } from '../notifications/notifier';
 
 export function Tracker() {
   const [goals, setGoals] = useState([]);
@@ -20,6 +21,7 @@ export function Tracker() {
     if (!canAddReading) return;
     const goal = goals.find((savedGoal) => savedGoal._id === selectedGoal);
     if (!goal) return;
+    const goalId = goal._id;
 
     try {
       const response = await fetch(`/api/goal/${encodeURIComponent(goal._id)}`, {
@@ -30,6 +32,9 @@ export function Tracker() {
       if (!response.ok) throw new Error(`Could not update goal: ${response.status}`);
       const updatedGoals = await response.json();
       setGoals(Array.isArray(updatedGoals) ? updatedGoals : []);
+      if (Array.isArray(updatedGoals) && !updatedGoals.some((savedGoal) => savedGoal._id === goalId)) {
+        GoalNotifier.broadcastEvent(goal.username, goal.title, GoalEvent.Complete);
+      }
       setSelectedGoal('');
       setReadingAmount('');
     } catch (error) {
