@@ -32,8 +32,8 @@ class GoalEventNotifier {
     };
   }
 
-  broadcastEvent(from, type, value) {
-    const event = new EventMessage(from, type, value);
+  broadcastEvent(from, goal) {
+    const event = new EventMessage(from, goal);
     this.socket.send(JSON.stringify(event));
   }
 
