@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { GoalEvent, GoalNotifier } from './notifier';
 
 export function Notifications() {
   const [notifications, setNotifications] = useState([]);
